@@ -62,17 +62,17 @@ UNAME_S="$(uname -s)"
 case "$UNAME_S" in
   Linux*)
     OS_INC="linux"
-    OUT_LIB="$ENGINE_DIR/libbridge.so"
+    OUT_LIB="$ENGINE_DIR/src/libbridge.so"
     SHARED_FLAGS=(-shared -fPIC)
     ;;
   Darwin*)
     OS_INC="darwin"
-    OUT_LIB="$ENGINE_DIR/libbridge.dylib"
+    OUT_LIB="$ENGINE_DIR/src/libbridge.dylib"
     SHARED_FLAGS=(-dynamiclib -fPIC)
     ;;
   MINGW*|MSYS*|CYGWIN*)
     OS_INC="win32"
-    OUT_LIB="$ENGINE_DIR/bridge.dll"
+    OUT_LIB="$ENGINE_DIR/src/bridge.dll"
     SHARED_FLAGS=(-shared)
     ;;
   *)
@@ -89,8 +89,8 @@ fi
 g++ "${SHARED_FLAGS[@]}" -O2 \
   -I"$JDK_HOME/include" \
   -I"$JDK_HOME/include/$OS_INC" \
-  -I"$ENGINE_DIR" \
-  "$ENGINE_DIR/main.cpp" \
+  -I"$ENGINE_DIR/inc" \
+  "$ENGINE_DIR/src/main.cpp" \
   -o "$OUT_LIB"
 
 echo "Zbudowano: $OUT_LIB"

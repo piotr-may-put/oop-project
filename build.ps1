@@ -22,10 +22,10 @@ if (-not $JdkHome) {
 
 $incMain = Join-Path $JdkHome "include"
 $incWin  = Join-Path $JdkHome "include\win32"
-$srcCpp  = Join-Path $EngineDir "main.cpp"
+$srcCpp  = Join-Path $EngineDir "src/main.cpp"
 
 if (Get-Command cl -ErrorAction SilentlyContinue) {
-    $outDll = Join-Path $EngineDir "bridge.dll"
+    $outDll = Join-Path $EngineDir "src/bridge.dll"
     cl /nologo /O2 /LD `
         "/I$incMain" `
         "/I$incWin" `
@@ -34,7 +34,7 @@ if (Get-Command cl -ErrorAction SilentlyContinue) {
         "/Fe$outDll"
     Write-Host "Zbudowano (MSVC): $outDll"
 } elseif (Get-Command g++ -ErrorAction SilentlyContinue) {
-    $outDll = Join-Path $EngineDir "bridge.dll"
+    $outDll = Join-Path $EngineDir "src/bridge.dll"
     g++ -shared -O2 `
         "-I$incMain" `
         "-I$incWin" `
