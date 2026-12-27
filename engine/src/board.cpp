@@ -5,8 +5,10 @@ namespace engine
 {
     Board::Board()
     {
+        board = new int *[3];
         for (int i = 0; i < 3; i++)
         {
+            board[i] = new int[3];
             capacity[i] = 0;
             for (int j = 0; j < 3; j++)
             {
@@ -15,9 +17,22 @@ namespace engine
         }
     }
 
+    Board::~Board()
+    {
+        if (board != nullptr)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                delete[] board[i];
+            }
+            delete[] board;
+            board = nullptr;
+        }
+    }
+
     void Board::makeMove(int track, int value)
     {
-        if (capacity[track] < 3)
+        if (track >= 0 && track < 3 && capacity[track] < 3)
         {
             board[track][capacity[track]] = value;
             capacity[track]++;
@@ -52,6 +67,11 @@ namespace engine
 
     void Board::update(int track, int value)
     {
+        if (track < 0 || track >= 3)
+        {
+            return;
+        }
+
         std::vector<int> temp;
         for (int i = 0; i < capacity[track]; i++)
         {
@@ -60,7 +80,8 @@ namespace engine
                 temp.push_back(board[track][i]);
             }
         }
-        for (int i = 0; i < capacity[track]; i++)
+
+        for (int i = 0; i < 3; i++)
         {
             if (i < temp.size())
             {
@@ -70,8 +91,13 @@ namespace engine
             {
                 board[track][i] = 0;
             }
-            board[track][i] = temp[i];
         }
+
         capacity[track] = temp.size();
+    }
+
+    int **Board::getBoard()
+    {
+        return board;
     }
 }

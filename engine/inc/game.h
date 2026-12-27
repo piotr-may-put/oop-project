@@ -2,8 +2,8 @@
 
 #include <player.h>
 #include <ai-player.h>
-#include <local-player.h>
 #include <dice.h>
+#include <vector>
 
 namespace engine
 {
@@ -11,6 +11,9 @@ namespace engine
     {
     public:
         Game(PlayerType player2Type, AIType aiType = AIType::MEDIUM);
+        std::vector<int> setMove();
+        std::vector<int> setMove(int position);
+        int roll();
 
     private:
         int turn;
@@ -18,7 +21,7 @@ namespace engine
         Player player2;
         Dice dice;
         void initialize(PlayerType player2Type, AIType aiType = AIType::MEDIUM);
-        int roll();
-        int *setMove(int position);
+        void finishTurn();
+        std::vector<int> getStatus();
     };
 }

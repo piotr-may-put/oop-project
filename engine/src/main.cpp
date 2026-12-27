@@ -29,13 +29,19 @@ JNIEXPORT jstring JNICALL Java_project_Bridge_sendCommand(
 
     if (op == "START")
     {
-        int playerType, aiLevel;
-        iss >> playerType;
-        if (playerType == 1)
+        int playerTypeInput, aiLevelInput;
+        iss >> playerTypeInput;
+        auto player2Type = static_cast<engine::PlayerType>(playerTypeInput);
+        if (playerTypeInput == 1)
         {
-            iss >> aiLevel;
+            iss >> aiLevelInput;
+            auto aiType = static_cast<engine::AIType>(aiLevelInput);
+            g_game = std::make_unique<engine::Game>(player2Type, aiType);
         }
-        g_game = std::make_unique<engine::Game>(playerType, aiLevel);
+        else
+        {
+            g_game = std::make_unique<engine::Game>(player2Type);
+        }
         output = "SUCCESS";
     }
     else if (op == "ROLL")
@@ -59,8 +65,14 @@ JNIEXPORT jstring JNICALL Java_project_Bridge_sendCommand(
         iss >> position;
         if (position >= 0 && position <= 2)
         {
-            int scores = g_game->setMove(position);
-            output = "SUCCESS " + std::to_string(scores[0]) + " " + std::to_string(scores[1]);
+            std::vector<int> result = g_game->setMove(position);
+            std::string status = "";
+            for (int i = 0; i < result.size(); i++)
+            {
+                status += " " + result[i];
+            }
+
+            output = "SUCCESS" + status;
         }
         else
         {

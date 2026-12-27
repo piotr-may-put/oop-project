@@ -4,6 +4,8 @@ set -euo pipefail
 # Katalog główny repozytorium (niezależnie od tego, skąd wywołasz skrypt)
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENGINE_DIR="$ROOT_DIR/engine"
+INC_DIR="$ENGINE_DIR/inc"
+BRIDGE_JAVA="$ROOT_DIR/gui/src/main/java/project/Bridge.java"
 
 resolve_path() {
   local p="$1"
@@ -57,6 +59,24 @@ if [ -z "$JDK_HOME" ] || [ ! -f "$JDK_HOME/include/jni.h" ]; then
   exit 1
 fi
 
+# Wybierz javac z wykrytego JDK (z fallbackiem na PATH)
+JAVAC_BIN="$JDK_HOME/bin/javac"
+if [ ! -x "$JAVAC_BIN" ] && [ -x "$JAVAC_BIN.exe" ]; then
+  JAVAC_BIN="$JAVAC_BIN.exe"
+elif [ ! -x "$JAVAC_BIN" ]; then
+  JAVAC_BIN="$(command -v javac || true)"
+fi
+
+if [ -z "$JAVAC_BIN" ]; then
+  echo "Nie znaleziono kompilatora javac do wygenerowania project_Bridge.h." >&2
+  exit 1
+fi
+
+if [ ! -f "$BRIDGE_JAVA" ]; then
+  echo "Nie znaleziono pliku źródłowego Bridge.java: $BRIDGE_JAVA" >&2
+  exit 1
+fi
+
 # Wykryj system operacyjny i nazwę biblioteki
 UNAME_S="$(uname -s)"
 case "$UNAME_S" in
@@ -86,11 +106,18 @@ if ! command -v g++ >/dev/null 2>&1; then
   exit 1
 fi
 
+mkdir -p "$INC_DIR"
+
+# Generowanie nagłówka JNI (project_Bridge.h)
+"$JAVAC_BIN" -h "$INC_DIR" "$BRIDGE_JAVA"
+echo "Wygenerowano nagłówek: $INC_DIR/project_Bridge.h"
+
+# Kompilacja biblioteki natywnej
 g++ "${SHARED_FLAGS[@]}" -O2 \
   -I"$JDK_HOME/include" \
   -I"$JDK_HOME/include/$OS_INC" \
-  -I"$ENGINE_DIR/inc" \
-  "$ENGINE_DIR/src/main.cpp" \
+  -I"$INC_DIR" \
+  "$ENGINE_DIR"/src/*.cpp \
   -o "$OUT_LIB"
 
 echo "Zbudowano: $OUT_LIB"

@@ -6,16 +6,19 @@ namespace engine
 {
     enum class PlayerType
     {
-        HUMAN,
-        AI
+        HUMAN = 0,
+        AI = 1
     };
 
     class Player
     {
     public:
+        Player();
         Board board;
-        virtual int getScore();
+        int getScore();
         PlayerType getType();
+        void makeMove(int track, int value);
+        int getMove(int value);
 
     private:
         PlayerType type;

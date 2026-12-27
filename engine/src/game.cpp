@@ -1,20 +1,21 @@
 #include "./../inc/game.h"
+#include <vector>
 
 using namespace std;
 
 namespace engine
 {
-    Game::Game(PlayerType player2Type, AIType aiType = AIType::MEDIUM)
+    Game::Game(PlayerType player2Type, AIType aiType) : dice(6)
     {
         initialize(player2Type, aiType);
     }
 
-    void Game::initialize(PlayerType player2Type, AIType aiType = AIType::MEDIUM)
+    void Game::initialize(PlayerType player2Type, AIType aiType)
     {
-        player1 = LocalPlayer();
+        player1 = Player();
         if (player2Type == PlayerType::HUMAN)
         {
-            player2 = LocalPlayer();
+            player2 = Player();
         }
         else
         {
@@ -29,19 +30,64 @@ namespace engine
         return dice.roll();
     }
 
-    int *Game::setMove(int position)
+    std::vector<int> Game::setMove(int position)
     {
+        int diceValue = dice.getValue();
         if (turn = 1)
         {
-            player1.board.makeMove(position, dice.getValue());
+            player1.makeMove(position, diceValue);
+            player2.board.update(position, diceValue);
         }
         else
         {
-            player2.board.makeMove(position, dice.getValue());
+            player2.makeMove(position, diceValue);
+            player1.board.update(position, diceValue);
         }
-        int scores[2];
-        scores[0] = player1.getScore();
-        scores[1] = player2.getScore();
-        return scores;
+        turn;
+        finishTurn();
+        return getStatus();
+    }
+
+    std::vector<int> Game::setMove()
+    {
+        int diceValue = dice.getValue();
+        int move = player2.getMove(diceValue);
+        player2.makeMove(move, diceValue);
+        player1.board.update(move, diceValue);
+        finishTurn();
+        return getStatus();
+    }
+
+    std::vector<int> Game::getStatus()
+    {
+        std::vector<int> result;
+        result.push_back(player1.getScore());
+        result.push_back(player2.getScore());
+        int **board1 = player1.board.getBoard();
+        int **board2 = player2.board.getBoard();
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                result.push_back(board1[i][j]);
+            }
+        }
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                result.push_back(board2[i][j]);
+            }
+        }
+        return result;
+    }
+
+    void Game::finishTurn()
+    {
+        turn++;
+        if (turn > 2)
+        {
+            turn -= 2;
+        }
     }
 }

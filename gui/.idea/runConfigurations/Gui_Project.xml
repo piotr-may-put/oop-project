@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Gui Project" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="project.Main" />
+    <module name="gui" />
+    <option name="VM_PARAMETERS" value="-Djava.library.path=$PROJECT_DIR$/../engine/src --enable-native-access=ALL-UNNAMED" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

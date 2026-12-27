@@ -7,9 +7,9 @@ namespace engine
 {
     enum class AIType
     {
-        EASY,
-        MEDIUM,
-        HARD
+        EASY = 0,
+        MEDIUM = 1,
+        HARD = 2
     };
 
     class AIPlayer : public Player
@@ -17,7 +17,6 @@ namespace engine
     public:
         AIPlayer(AIType aiType);
         int getMove(int value);
-        int getScore() override;
 
     private:
         AIType aiType;
