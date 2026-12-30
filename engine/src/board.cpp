@@ -42,14 +42,29 @@ namespace engine
     int Board::getScore()
     {
         int score = 0;
-        // TODO: add real scoring logic
+
         for (int i = 0; i < 3; i++)
         {
+            int counts[7] = {0};
+
             for (int j = 0; j < capacity[i]; j++)
             {
-                score += board[i][j];
+                int val = board[i][j];
+                if (val >= 1 && val <= 6)
+                {
+                    counts[val]++;
+                }
+            }
+
+            for (int val = 1; val <= 6; val++)
+            {
+                if (counts[val] > 0)
+                {
+                    score += val * counts[val] * counts[val];
+                }
             }
         }
+
         return score;
     }
 

@@ -13,12 +13,13 @@ namespace engine
     class Player
     {
     public:
-        Player();
+        explicit Player();
+        virtual ~Player() = default;
         Board board;
         int getScore();
         PlayerType getType();
         void makeMove(int track, int value);
-        int getMove(int value);
+        virtual int getMove(int value);
 
     private:
         PlayerType type;

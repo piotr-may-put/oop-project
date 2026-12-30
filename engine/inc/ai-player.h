@@ -15,8 +15,8 @@ namespace engine
     class AIPlayer : public Player
     {
     public:
-        AIPlayer(AIType aiType);
-        int getMove(int value);
+        explicit AIPlayer(AIType aiType);
+        int getMove(int value) override;
 
     private:
         AIType aiType;

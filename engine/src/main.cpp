@@ -72,12 +72,27 @@ JNIEXPORT jstring JNICALL Java_project_Bridge_sendCommand(
                 status += " " + result[i];
             }
 
-            output = "SUCCESS" + status;
+            output = "STATE" + status;
         }
         else
         {
             output = "ERROR WRONG_VALUE";
         }
+    }
+    else if (op == "PLACE_AI")
+    {
+        if (!g_game)
+        {
+            output = "ERROR GAME_NOT_STARTED";
+        }
+        std::vector<int> result = g_game->setMove();
+        std::string status = "";
+        for (int i = 0; i < result.size(); i++)
+        {
+            status += " " + result[i];
+        }
+
+        output = "STATE" + status;
     }
     else
     {

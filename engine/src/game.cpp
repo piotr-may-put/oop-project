@@ -32,8 +32,12 @@ namespace engine
 
     std::vector<int> Game::setMove(int position)
     {
+        if (player1.board.isFull() || player2.board.isFull())
+        {
+            return endGame();
+        }
         int diceValue = dice.getValue();
-        if (turn = 1)
+        if (turn == 1)
         {
             player1.makeMove(position, diceValue);
             player2.board.update(position, diceValue);
@@ -43,15 +47,23 @@ namespace engine
             player2.makeMove(position, diceValue);
             player1.board.update(position, diceValue);
         }
-        turn;
         finishTurn();
         return getStatus();
     }
 
     std::vector<int> Game::setMove()
     {
+        if (player1.board.isFull() || player2.board.isFull())
+        {
+            return endGame();
+        }
         int diceValue = dice.getValue();
         int move = player2.getMove(diceValue);
+        if (move < 0)
+        {
+            finishTurn();
+            return getStatus();
+        }
         player2.makeMove(move, diceValue);
         player1.board.update(move, diceValue);
         finishTurn();
@@ -61,6 +73,14 @@ namespace engine
     std::vector<int> Game::getStatus()
     {
         std::vector<int> result;
+        if (player1.board.isFull() || player2.board.isFull())
+        {
+            result.push_back(-1);
+        }
+        else
+        {
+            result.push_back(1);
+        }
         result.push_back(player1.getScore());
         result.push_back(player2.getScore());
         int **board1 = player1.board.getBoard();
@@ -78,6 +98,27 @@ namespace engine
             {
                 result.push_back(board2[i][j]);
             }
+        }
+        return result;
+    }
+
+    std::vector<int> Game::endGame()
+    {
+        std::vector<int> result;
+        result.push_back(-1);
+        result.push_back(player1.getScore());
+        result.push_back(player2.getScore());
+        if (result[0] > result[1])
+        {
+            result.push_back(1);
+        }
+        else if (result[0] < result[1])
+        {
+            result.push_back(2);
+        }
+        else
+        {
+            result.push_back(0);
         }
         return result;
     }

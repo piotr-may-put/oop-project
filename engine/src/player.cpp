@@ -15,9 +15,4 @@ namespace engine
     {
         board.makeMove(pos, val);
     }
-
-    int Player::getMove(int val)
-    {
-        return -1;
-    }
 }
