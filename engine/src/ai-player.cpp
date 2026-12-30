@@ -12,7 +12,6 @@ namespace engine
 
     int AIPlayer::getMove(int value)
     {
-        // use strategy
         int **boardStatus = board.getBoard();
         for (int i = 0; i < 3; i++)
         {
