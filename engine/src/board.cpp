@@ -115,4 +115,58 @@ namespace engine
     {
         return board;
     }
+
+    Board::Board(const Board &other)
+    {
+        board = new int *[3];
+        for (int i = 0; i < 3; i++)
+        {
+            board[i] = new int[3];
+            capacity[i] = other.capacity[i];
+            for (int j = 0; j < 3; j++)
+            {
+                board[i][j] = (other.board != nullptr && other.board[i] != nullptr)
+                                  ? other.board[i][j]
+                                  : 0;
+            }
+        }
+    }
+
+    Board &Board::operator=(const Board &other)
+    {
+        if (this == &other)
+        {
+            return *this;
+        }
+
+        int **newBoard = new int *[3];
+        for (int i = 0; i < 3; i++)
+        {
+            newBoard[i] = new int[3];
+            for (int j = 0; j < 3; j++)
+            {
+                newBoard[i][j] = (other.board != nullptr && other.board[i] != nullptr)
+                                     ? other.board[i][j]
+                                     : 0;
+            }
+        }
+
+        if (board != nullptr)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                delete[] board[i];
+            }
+            delete[] board;
+        }
+
+        board = newBoard;
+        for (int i = 0; i < 3; i++)
+        {
+            capacity[i] = other.capacity[i];
+        }
+
+        return *this;
+    }
+
 }

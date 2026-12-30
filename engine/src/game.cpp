@@ -34,7 +34,7 @@ namespace engine
     {
         if (player1.board.isFull() || player2.board.isFull())
         {
-            return endGame();
+            return getStatus();
         }
         int diceValue = dice.getValue();
         if (turn == 1)
@@ -55,7 +55,7 @@ namespace engine
     {
         if (player1.board.isFull() || player2.board.isFull())
         {
-            return endGame();
+            return getStatus();
         }
         int diceValue = dice.getValue();
         int move = player2.getMove(diceValue);
@@ -73,9 +73,11 @@ namespace engine
     std::vector<int> Game::getStatus()
     {
         std::vector<int> result;
+        bool finihed = false;
         if (player1.board.isFull() || player2.board.isFull())
         {
             result.push_back(-1);
+            finihed = true;
         }
         else
         {
@@ -99,27 +101,22 @@ namespace engine
                 result.push_back(board2[i][j]);
             }
         }
-        return result;
-    }
+        if (finihed)
+        {
+            if (result[1] > result[2])
+            {
+                result.push_back(1);
+            }
+            else if (result[1] < result[2])
+            {
+                result.push_back(2);
+            }
+            else
+            {
+                result.push_back(0);
+            }
+        }
 
-    std::vector<int> Game::endGame()
-    {
-        std::vector<int> result;
-        result.push_back(-1);
-        result.push_back(player1.getScore());
-        result.push_back(player2.getScore());
-        if (result[0] > result[1])
-        {
-            result.push_back(1);
-        }
-        else if (result[0] < result[1])
-        {
-            result.push_back(2);
-        }
-        else
-        {
-            result.push_back(0);
-        }
         return result;
     }
 

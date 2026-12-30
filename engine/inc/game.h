@@ -22,7 +22,6 @@ namespace engine
         Dice dice;
         void initialize(PlayerType player2Type, AIType aiType = AIType::MEDIUM);
         void finishTurn();
-        std::vector<int> endGame();
         std::vector<int> getStatus();
     };
 }

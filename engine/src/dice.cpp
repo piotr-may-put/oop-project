@@ -11,7 +11,7 @@ namespace engine
 
     int Dice::roll()
     {
-        value = rand() % (maxValue + 1);
+        value = 1 + rand() % (maxValue);
         return value;
     }
 

@@ -69,7 +69,7 @@ JNIEXPORT jstring JNICALL Java_project_Bridge_sendCommand(
             std::string status = "";
             for (int i = 0; i < result.size(); i++)
             {
-                status += " " + result[i];
+                status += " " + std::to_string(result[i]);
             }
 
             output = "STATE" + status;
@@ -89,7 +89,7 @@ JNIEXPORT jstring JNICALL Java_project_Bridge_sendCommand(
         std::string status = "";
         for (int i = 0; i < result.size(); i++)
         {
-            status += " " + result[i];
+            status += " " + std::to_string(result[i]);
         }
 
         output = "STATE" + status;

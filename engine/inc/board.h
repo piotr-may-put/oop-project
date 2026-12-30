@@ -18,5 +18,7 @@ namespace engine
         bool isFull();
         void update(int track, int value);
         int **getBoard();
+        Board(const Board &other);
+        Board &operator=(const Board &other);
     };
 }
