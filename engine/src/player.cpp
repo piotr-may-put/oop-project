@@ -18,6 +18,15 @@ namespace engine
 
     int Player::getMove(int value)
     {
+        if (value < 0 || value > 6)
+            return -1;
+        for (int i = 0; i < 3; i++)
+        {
+            if (board.getCapacities()[i] < 3)
+            {
+                return i;
+            }
+        }
         return -1;
     }
 }

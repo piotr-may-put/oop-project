@@ -2,6 +2,7 @@
 #pragma once
 
 #include "player.h"
+#include "ai-strategy.h"
 
 namespace engine
 {
@@ -17,8 +18,10 @@ namespace engine
     public:
         explicit AIPlayer(AIType aiType);
         int getMove(int value) override;
+        int getMove(int value, const Board *opponentBoard) override;
 
     private:
         AIType aiType;
+        AIStrategy strategy;
     };
 }

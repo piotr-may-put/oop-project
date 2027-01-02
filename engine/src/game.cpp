@@ -5,24 +5,43 @@ using namespace std;
 
 namespace engine
 {
-    Game::Game(PlayerType player2Type, AIType aiType) : dice(6)
+    Game::Game(PlayerType player1Type, AIType ai1Type, PlayerType player2Type, AIType ai2Type) : dice(6)
     {
-        initialize(player2Type, aiType);
-    }
-
-    void Game::initialize(PlayerType player2Type, AIType aiType)
-    {
-        player1 = Player();
-        if (player2Type == PlayerType::HUMAN)
+        dice = Dice(6);
+        turn = 1;
+        if (player1Type == PlayerType::AI)
         {
-            player2 = Player();
+            initialize(ai1Type, ai2Type);
         }
         else
         {
-            player2 = AIPlayer(aiType);
+            if (player2Type == PlayerType::AI)
+            {
+                initialize(ai2Type);
+            }
+            else
+            {
+                initialize();
+            }
         }
-        dice = Dice(6);
-        turn = 1;
+    }
+
+    void Game::initialize(AIType ai1Type, AIType ai2Type)
+    {
+        player1 = AIPlayer(ai1Type);
+        player2 = AIPlayer(ai2Type);
+    }
+
+    void Game::initialize(AIType ai2Type)
+    {
+        player1 = Player();
+        player2 = AIPlayer(ai2Type);
+    }
+
+    void Game::initialize()
+    {
+        player1 = Player();
+        player2 = Player();
     }
 
     int Game::roll()
@@ -58,14 +77,29 @@ namespace engine
             return getStatus();
         }
         int diceValue = dice.getValue();
-        int move = player2.getMove(diceValue);
-        if (move < 0)
+        if (turn == 1)
         {
-            finishTurn();
-            return getStatus();
+            int move = player1.getMove(diceValue, &player1.board);
+            if (move < 0)
+            {
+                finishTurn();
+                return getStatus();
+            }
+            player1.makeMove(move, diceValue);
+            player2.board.update(move, diceValue);
         }
-        player2.makeMove(move, diceValue);
-        player1.board.update(move, diceValue);
+        else
+        {
+            int move = player2.getMove(diceValue, &player1.board);
+            if (move < 0)
+            {
+                finishTurn();
+                return getStatus();
+            }
+            player2.makeMove(move, diceValue);
+            player1.board.update(move, diceValue);
+        }
+
         finishTurn();
         return getStatus();
     }

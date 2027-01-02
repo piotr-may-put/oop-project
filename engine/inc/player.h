@@ -20,6 +20,11 @@ namespace engine
         PlayerType getType();
         void makeMove(int track, int value);
         virtual int getMove(int value);
+        virtual int getMove(int value, const Board *opponentBoard)
+        {
+            (void)opponentBoard;
+            return getMove(value);
+        }
 
     private:
         PlayerType type;

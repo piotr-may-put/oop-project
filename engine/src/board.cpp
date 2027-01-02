@@ -39,7 +39,7 @@ namespace engine
         }
     }
 
-    int Board::getScore()
+    int Board::getScore() const
     {
         int score = 0;
 
@@ -68,7 +68,7 @@ namespace engine
         return score;
     }
 
-    bool Board::isFull()
+    bool Board::isFull() const
     {
         for (int i = 0; i < 3; i++)
         {
@@ -98,7 +98,7 @@ namespace engine
 
         for (int i = 0; i < 3; i++)
         {
-            if (i < temp.size())
+            if (i < (int)temp.size())
             {
                 board[track][i] = temp[i];
             }
@@ -111,9 +111,14 @@ namespace engine
         capacity[track] = temp.size();
     }
 
-    int **Board::getBoard()
+    int **Board::getBoard() const
     {
         return board;
+    }
+
+    const int *Board::getCapacities() const
+    {
+        return capacity;
     }
 
     Board::Board(const Board &other)

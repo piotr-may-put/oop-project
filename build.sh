@@ -112,12 +112,18 @@ mkdir -p "$INC_DIR"
 "$JAVAC_BIN" -h "$INC_DIR" "$BRIDGE_JAVA"
 echo "Wygenerowano nagłówek: $INC_DIR/project_Bridge.h"
 
-# Kompilacja biblioteki natywnej
-g++ "${SHARED_FLAGS[@]}" -O2 \
+SRC_FILES=()
+for f in "$ENGINE_DIR"/src/*.cpp; do
+  if [ "$(basename "$f")" != "main.cpp" ]; then
+    SRC_FILES+=("$f")
+  fi
+done
+
+g++ "${SHARED_FLAGS[@]}" -std=c++17 -O2 -Wall -Wextra \
   -I"$JDK_HOME/include" \
   -I"$JDK_HOME/include/$OS_INC" \
   -I"$INC_DIR" \
-  "$ENGINE_DIR"/src/*.cpp \
+  "${SRC_FILES[@]}" \
   -o "$OUT_LIB"
 
 echo "Zbudowano: $OUT_LIB"

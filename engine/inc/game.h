@@ -10,7 +10,7 @@ namespace engine
     class Game
     {
     public:
-        Game(PlayerType player2Type, AIType aiType = AIType::MEDIUM);
+        Game(PlayerType player1Type, AIType ai1Type, PlayerType player2Type, AIType ai2Type);
         std::vector<int> setMove();
         std::vector<int> setMove(int position);
         int roll();
@@ -20,7 +20,9 @@ namespace engine
         Player player1;
         Player player2;
         Dice dice;
-        void initialize(PlayerType player2Type, AIType aiType = AIType::MEDIUM);
+        void initialize(AIType ai1Type, AIType ai2Type);
+        void initialize(AIType ai2Type);
+        void initialize();
         void finishTurn();
         std::vector<int> getStatus();
     };

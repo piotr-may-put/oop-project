@@ -14,10 +14,11 @@ namespace engine
         Board();
         ~Board();
         void makeMove(int track, int value);
-        int getScore();
-        bool isFull();
+        int getScore() const;
+        bool isFull() const;
         void update(int track, int value);
-        int **getBoard();
+        int **getBoard() const;
+        const int *getCapacities() const;
         Board(const Board &other);
         Board &operator=(const Board &other);
     };

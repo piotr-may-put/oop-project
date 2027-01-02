@@ -8,7 +8,7 @@ public class Main {
         final int status;
         final int score1;
         final int score2;
-        final Integer winner; // null, gdy odpowiedź to pełny STATE w trakcie gry
+        final Integer winner;
         final int[][] board1;
         final int[][] board2;
 
@@ -23,10 +23,16 @@ public class Main {
     }
 
     public static void main(String[] args) {
+        int p1Type = 1; // AI
+        int p2Type = 1; // AI
+        int ai1Level = (args.length > 0) ? Integer.parseInt(args[0]) : 2; // EASY
+        int ai2Level = (args.length > 1) ? Integer.parseInt(args[1]) : 0; // HARD
+
         Bridge bridge = new Bridge();
 
-        String startResp = bridge.sendCommand("START 0");
-        System.out.println("START: " + startResp);
+        String startCmd = String.format("START %d %d %d %d", p1Type, p2Type, ai1Level, ai2Level);
+        String startResp = bridge.sendCommand(startCmd);
+        System.out.println("START (" + startCmd + "): " + startResp);
         if (!"SUCCESS".equals(startResp)) {
             return;
         }
@@ -40,28 +46,37 @@ public class Main {
             String rollResp = bridge.sendCommand("ROLL");
             System.out.println("Tura " + turn + " | Gracz " + currentPlayer + " | " + rollResp);
 
-            if (lastState != null) {
-                int[][] activeBoard = (currentPlayer == 1) ? lastState.board1 : lastState.board2;
-                int candidate = findFreeColumn(activeBoard);
-                if (candidate != -1) {
-                    nextFreeCol = candidate;
+            String moveCmd;
+            if (currentPlayer == 1 && p1Type == 0) {
+                if (lastState != null) {
+                    int candidate = findFreeColumn(lastState.board1);
+                    if (candidate != -1) {
+                        nextFreeCol = candidate;
+                    }
                 }
+                moveCmd = "PLACE " + nextFreeCol;
+            } else {
+                moveCmd = "PLACE_AI";
             }
 
-            String placeResp = bridge.sendCommand("PLACE " + nextFreeCol);
-            System.out.println("  -> " + placeResp);
+            String moveResp = bridge.sendCommand(moveCmd);
+            System.out.println("  -> " + moveResp);
 
-            if (!placeResp.startsWith("STATE ")) {
+            if (!moveResp.startsWith("STATE ")) {
                 break;
             }
 
-            GameState state = parseState(placeResp);
+            GameState state = parseState(moveResp);
             lastState = state;
-            printState(state);
+            System.out.println("  Wyniki: P1=" + state.score1 + " | P2=" + state.score2);
+            System.out.println("  Board 1: " + formatBoard(state.board1));
+            System.out.println("  Board 2: " + formatBoard(state.board2));
 
             if (state.status == -1) {
-                String winnerText = (state.winner != null) ? formatWinner(state.winner) : "brak (zwrócono pełny STATE)";
-                System.out.println("Koniec gry! Wyniki: P1=" + state.score1 + ", P2=" + state.score2 + " | Zwycięzca: " + winnerText);
+                System.out.println(
+                        "Koniec gry! Wyniki: P1=" + state.score1 + ", P2=" + state.score2
+                                + (state.winner != null ? " | Zwycięzca: " + state.winner : "")
+                );
                 break;
             }
 
@@ -82,8 +97,8 @@ public class Main {
 
     private static GameState parseState(String response) {
         String[] parts = response.trim().split("\\s+");
-        int expectedRunning = 1 + 3 + 2 * BOARD_CELLS; // STATE + status + s1 + s2 + 18 komórek = 22
-        int expectedFinished = expectedRunning + 1;    // + winner na końcu = 23
+        int expectedRunning = 1 + 3 + 2 * BOARD_CELLS; // 22
+        int expectedFinished = expectedRunning + 1;    // 23
 
         if (parts.length != expectedRunning && parts.length != expectedFinished) {
             throw new IllegalArgumentException(
@@ -116,24 +131,6 @@ public class Main {
         }
 
         return new GameState(status, score1, score2, winner, board1, board2);
-    }
-
-
-    private static String formatWinner(int winner) {
-        return switch (winner) {
-            case 1 -> "Gracz 1";
-            case 2 -> "Gracz 2";
-            case 0 -> "Remis";
-            default -> "Nieznany (" + winner + ")";
-        };
-    }
-
-    private static void printState(GameState state) {
-        System.out.println("  Status: " + state.status + " | Wyniki: P1=" + state.score1 + " | P2=" + state.score2);
-        if (state.board1 != null && state.board2 != null) {
-            System.out.println("  Board 1: " + formatBoard(state.board1));
-            System.out.println("  Board 2: " + formatBoard(state.board2));
-        }
     }
 
     private static String formatBoard(int[][] b) {

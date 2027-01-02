@@ -4,25 +4,27 @@ namespace engine
 {
     AIPlayer::AIPlayer(AIType type) : Player()
     {
-        if (type == AIType::HARD)
+        if (type == AIType::EASY)
         {
-            // set strategy
+            strategy = EasyAIStrategy();
+        }
+        else if (type == AIType::MEDIUM)
+        {
+            strategy = MediumAIStrategy();
+        }
+        else
+        {
+            strategy = HardAIStrategy();
         }
     }
 
     int AIPlayer::getMove(int value)
     {
-        int **boardStatus = board.getBoard();
-        for (int i = 0; i < 3; i++)
-        {
-            for (int j = 0; j < 3; j++)
-            {
-                if (boardStatus[i][j] == 0)
-                {
-                    return i;
-                }
-            }
-        }
-        return -1;
+        return getMove(value);
+    }
+
+    int AIPlayer::getMove(int value, const Board *opponentBoard)
+    {
+        return strategy.getBestMove(board, opponentBoard, value);
     }
 }
