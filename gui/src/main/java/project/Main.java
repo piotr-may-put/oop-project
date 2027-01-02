@@ -25,8 +25,8 @@ public class Main {
     public static void main(String[] args) {
         int p1Type = 1; // AI
         int p2Type = 1; // AI
-        int ai1Level = (args.length > 0) ? Integer.parseInt(args[0]) : 2; // EASY
-        int ai2Level = (args.length > 1) ? Integer.parseInt(args[1]) : 0; // HARD
+        int ai1Level = 2; // EASY
+        int ai2Level = 2; // HARD
 
         Bridge bridge = new Bridge();
 

@@ -79,7 +79,7 @@ namespace engine
         int diceValue = dice.getValue();
         if (turn == 1)
         {
-            int move = player1.getMove(diceValue, &player1.board);
+            int move = player1.getMove(diceValue, &player2.board);
             if (move < 0)
             {
                 finishTurn();
